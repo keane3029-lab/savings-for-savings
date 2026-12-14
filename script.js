@@ -6,7 +6,7 @@ let goals = [];
 async function loadGoals() {
   const { data, error } = await db
     .from("goals")
-    .select("id, name, target, deposits(id, amount, created_at)")
+    .select("id, name, emoji, target, deposits(id, amount, created_at)")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -17,6 +17,7 @@ async function loadGoals() {
   goals = data.map((g) => ({
     id: g.id,
     name: g.name,
+    emoji: g.emoji || "🎯",
     target: Number(g.target),
     deposits: (g.deposits || [])
       .map((d) => ({ id: d.id, amount: Number(d.amount), date: d.created_at }))
@@ -44,7 +45,9 @@ function render() {
 
   goals.forEach((goal) => {
     const saved = totalSaved(goal);
-    const percent = Math.min(100, (saved / goal.target) * 100);
+    const rawPercent = (saved / goal.target) * 100;
+    const percent = Math.min(100, rawPercent);
+    const hitGoal = rawPercent >= 100;
 
     const el = document.createElement("article");
     el.className = "goal";
@@ -54,7 +57,8 @@ function render() {
         <button class="delete" data-action="delete-goal">remove</button>
       </header>
       <div class="bar"><div class="bar-fill" style="width: ${percent}%"></div></div>
-      <p>${formatMoney(saved)} / ${formatMoney(goal.target)} (${percent.toFixed(1)}%)</p>
+      <p class="percent-line">${formatMoney(saved)} / ${formatMoney(goal.target)}</p>
+      <p class="big-percent">${rawPercent.toFixed(1)}%</p>
       <form class="deposit-form">
         <input type="number" min="0.01" step="0.01" placeholder="deposit amount" required>
         <button type="submit">deposit</button>
@@ -62,7 +66,15 @@ function render() {
       <ul class="deposits"></ul>
     `;
 
-    el.querySelector("strong").textContent = goal.name;
+    el.querySelector("strong").textContent = `${goal.emoji} ${goal.name}`;
+
+    const fill = el.querySelector(".bar-fill");
+    if (hitGoal) {
+      fill.style.background = "linear-gradient(90deg, #fbbf24, #fde68a)";
+      fill.style.boxShadow = "0 0 12px rgba(251, 191, 36, 0.6)";
+      el.querySelector(".big-percent").textContent = "🏆 goal hit";
+      el.querySelector(".big-percent").style.color = "#fbbf24";
+    }
 
     const list = el.querySelector(".deposits");
     goal.deposits.slice().reverse().forEach((d) => {
@@ -93,13 +105,15 @@ function render() {
 
 document.getElementById("goal-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const emoji = document.getElementById("goal-emoji").value.trim() || "🎯";
   const name = document.getElementById("goal-name").value.trim();
   const target = parseFloat(document.getElementById("goal-target").value);
   if (!name || !target || target <= 0) return;
 
-  const { error } = await db.from("goals").insert({ name, target });
+  const { error } = await db.from("goals").insert({ name, target, emoji });
   if (error) return console.error(error);
   e.target.reset();
+  document.getElementById("goal-emoji").value = "🎯";
   await loadGoals();
 });
 
