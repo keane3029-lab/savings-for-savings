@@ -1,3 +1,8 @@
+const authDb = window.supabase.createClient(
+  window.SUPABASE_CONFIG.url,
+  window.SUPABASE_CONFIG.publishableKey
+);
+
 const authForm = document.getElementById("auth-form");
 const authEmail = document.getElementById("auth-email");
 const authStatus = document.getElementById("auth-status");
@@ -8,7 +13,7 @@ authForm.addEventListener("submit", async (e) => {
   const email = authEmail.value.trim();
   if (!email) return;
 
-  const { error } = await db.auth.signInWithOtp({
+  const { error } = await authDb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: window.location.href },
   });
@@ -19,10 +24,10 @@ authForm.addEventListener("submit", async (e) => {
 });
 
 signOutBtn.addEventListener("click", async () => {
-  await db.auth.signOut();
+  await authDb.auth.signOut();
 });
 
-db.auth.onAuthStateChange((_event, session) => {
+authDb.auth.onAuthStateChange((_event, session) => {
   if (session) {
     authStatus.textContent = `signed in as ${session.user.email}`;
     authForm.hidden = true;
