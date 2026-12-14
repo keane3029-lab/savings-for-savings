@@ -12,6 +12,16 @@
     <p class="tagline">a savings website for savings</p>
 
     <section class="card">
+      <h2>sign in</h2>
+      <form id="auth-form">
+        <input id="auth-email" type="email" placeholder="your email" required>
+        <button type="submit">send sign in link</button>
+      </form>
+      <p id="auth-status" class="tagline">not signed in</p>
+      <button id="sign-out" type="button" hidden>sign out</button>
+    </section>
+
+    <section class="card">
       <h2>new goal</h2>
       <form id="goal-form">
         <input id="goal-name" type="text" placeholder="what are you saving for" required>
@@ -22,6 +32,9 @@
 
     <section id="goals"></section>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script src="script.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>
