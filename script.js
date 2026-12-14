@@ -1,6 +1,8 @@
 const { url, publishableKey } = window.SUPABASE_CONFIG;
 const db = window.supabase.createClient(url, publishableKey);
 
+const GOAL_EMOJIS = ["🎯", "🏠", "✈️", "🚗", "💻", "🎮", "🎸", "🐶", "🌴", "🎓"];
+
 let goals = [];
 
 async function loadGoals() {
@@ -33,6 +35,11 @@ function formatMoney(n) {
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function emojiFor(name) {
+  const sum = [...name].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return GOAL_EMOJIS[sum % GOAL_EMOJIS.length];
+}
+
 function render() {
   const container = document.getElementById("goals");
   container.innerHTML = "";
@@ -44,7 +51,9 @@ function render() {
 
   goals.forEach((goal) => {
     const saved = totalSaved(goal);
-    const percent = Math.min(100, (saved / goal.target) * 100);
+    const rawPercent = (saved / goal.target) * 100;
+    const percent = Math.min(100, rawPercent);
+    const hitGoal = rawPercent >= 100;
 
     const el = document.createElement("article");
     el.className = "goal";
@@ -54,7 +63,8 @@ function render() {
         <button class="delete" data-action="delete-goal">remove</button>
       </header>
       <div class="bar"><div class="bar-fill" style="width: ${percent}%"></div></div>
-      <p>${formatMoney(saved)} / ${formatMoney(goal.target)} (${percent.toFixed(1)}%)</p>
+      <p class="percent-line">${formatMoney(saved)} / ${formatMoney(goal.target)}</p>
+      <p class="big-percent">${rawPercent.toFixed(1)}%</p>
       <form class="deposit-form">
         <input type="number" min="0.01" step="0.01" placeholder="deposit amount" required>
         <button type="submit">deposit</button>
@@ -62,7 +72,15 @@ function render() {
       <ul class="deposits"></ul>
     `;
 
-    el.querySelector("strong").textContent = goal.name;
+    el.querySelector("strong").textContent = `${emojiFor(goal.name)} ${goal.name}`;
+
+    const fill = el.querySelector(".bar-fill");
+    if (hitGoal) {
+      fill.style.background = "linear-gradient(90deg, #fbbf24, #fde68a)";
+      fill.style.boxShadow = "0 0 12px rgba(251, 191, 36, 0.6)";
+      el.querySelector(".big-percent").textContent = "🏆 goal hit";
+      el.querySelector(".big-percent").style.color = "#fbbf24";
+    }
 
     const list = el.querySelector(".deposits");
     goal.deposits.slice().reverse().forEach((d) => {
