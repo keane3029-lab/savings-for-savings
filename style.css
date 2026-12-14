@@ -3,11 +3,12 @@
 }
 
 :root {
-  --navy: #0b1120;
-  --panel: #131c33;
+  --navy: #070b18;
+  --panel: rgba(19, 28, 51, 0.75);
   --border: #22305a;
   --blue: #3b82f6;
   --blue-glow: #60a5fa;
+  --cyan: #22d3ee;
   --text: #e6edf9;
   --muted: #8b9bc2;
   --danger: #f87171;
@@ -17,9 +18,43 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: radial-gradient(circle at top, #14204a 0%, var(--navy) 60%);
+  background: var(--navy);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* floating glow orbs behind everything */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  z-index: -1;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+body::before {
+  background: var(--blue);
+  top: -120px;
+  left: -120px;
+}
+
+body::after {
+  background: var(--cyan);
+  bottom: -140px;
+  right: -120px;
+  animation-delay: -9s;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, 40px) scale(1.15); }
 }
 
 main {
@@ -30,16 +65,24 @@ main {
 
 h1 {
   margin-bottom: 0;
-  background: linear-gradient(90deg, var(--blue-glow), var(--blue));
+  font-size: 2.2em;
+  background: linear-gradient(90deg, var(--blue-glow), var(--cyan), var(--blue));
+  background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: 200% center; }
 }
 
 h2 {
   margin-top: 0;
   font-size: 1.1em;
   color: var(--blue-glow);
+  letter-spacing: 0.02em;
 }
 
 .tagline {
@@ -47,13 +90,52 @@ h2 {
   color: var(--muted);
 }
 
+/* nav: pill buttons instead of plain blue links */
+nav.card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+}
+
+nav.card a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: all 0.2s ease;
+}
+
+nav.card a:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.5);
+}
+
+a {
+  color: var(--blue-glow);
+}
+
 .card {
   background: var(--panel);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
+  border-radius: 16px;
+  padding: 18px;
   margin-bottom: 20px;
-  box-shadow: 0 0 24px rgba(59, 130, 246, 0.08);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.08);
+  animation: rise 0.5s ease both;
+}
+
+.card:nth-of-type(2) { animation-delay: 0.08s; }
+.card:nth-of-type(3) { animation-delay: 0.16s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 form {
@@ -64,7 +146,7 @@ form {
 
 input {
   flex: 1 1 160px;
-  padding: 10px 12px;
+  padding: 11px 13px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--navy);
@@ -74,15 +156,15 @@ input {
 
 input:focus {
   outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
 }
 
 button {
   padding: 10px 16px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--blue), var(--blue-glow));
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
   color: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -90,22 +172,27 @@ button {
 }
 
 button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(34, 211, 238, 0.35);
+}
+
+button:active {
+  transform: translateY(0);
 }
 
 .goal {
   background: var(--panel);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
+  border-radius: 16px;
+  padding: 18px;
   margin-bottom: 16px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .goal:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(34, 211, 238, 0.2);
 }
 
 .goal header {
@@ -119,8 +206,15 @@ button:hover {
   color: var(--muted);
 }
 
+.big-percent {
+  font-size: 2em !important;
+  font-weight: 800;
+  color: var(--cyan) !important;
+  margin: 2px 0 0;
+}
+
 .bar {
-  height: 14px;
+  height: 16px;
   background: var(--navy);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -131,7 +225,7 @@ button:hover {
 .bar-fill {
   position: relative;
   height: 100%;
-  background: linear-gradient(90deg, var(--blue), var(--blue-glow));
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
   border-radius: 999px;
   transition: width 0.6s ease;
   overflow: hidden;
@@ -144,7 +238,7 @@ button:hover {
   left: -60%;
   width: 40%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
   animation: shine 2.4s ease-in-out infinite;
 }
 
@@ -182,6 +276,7 @@ button:hover {
 .delete:hover {
   transform: none;
   box-shadow: none;
+  text-decoration: underline;
 }
 
 [hidden] {
