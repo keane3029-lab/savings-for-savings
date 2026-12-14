@@ -1,14 +1,12 @@
 const { url, publishableKey } = window.SUPABASE_CONFIG;
 const db = window.supabase.createClient(url, publishableKey);
 
-const GOAL_EMOJIS = ["🎯", "🏠", "✈️", "🚗", "💻", "🎮", "🎸", "🐶", "🌴", "🎓"];
-
 let goals = [];
 
 async function loadGoals() {
   const { data, error } = await db
     .from("goals")
-    .select("id, name, target, deposits(id, amount, created_at)")
+    .select("id, name, emoji, target, deposits(id, amount, created_at)")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -19,6 +17,7 @@ async function loadGoals() {
   goals = data.map((g) => ({
     id: g.id,
     name: g.name,
+    emoji: g.emoji || "🎯",
     target: Number(g.target),
     deposits: (g.deposits || [])
       .map((d) => ({ id: d.id, amount: Number(d.amount), date: d.created_at }))
@@ -33,11 +32,6 @@ function totalSaved(goal) {
 
 function formatMoney(n) {
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function emojiFor(name) {
-  const sum = [...name].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return GOAL_EMOJIS[sum % GOAL_EMOJIS.length];
 }
 
 function render() {
@@ -72,7 +66,7 @@ function render() {
       <ul class="deposits"></ul>
     `;
 
-    el.querySelector("strong").textContent = `${emojiFor(goal.name)} ${goal.name}`;
+    el.querySelector("strong").textContent = `${goal.emoji} ${goal.name}`;
 
     const fill = el.querySelector(".bar-fill");
     if (hitGoal) {
@@ -111,13 +105,15 @@ function render() {
 
 document.getElementById("goal-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const emoji = document.getElementById("goal-emoji").value.trim() || "🎯";
   const name = document.getElementById("goal-name").value.trim();
   const target = parseFloat(document.getElementById("goal-target").value);
   if (!name || !target || target <= 0) return;
 
-  const { error } = await db.from("goals").insert({ name, target });
+  const { error } = await db.from("goals").insert({ name, target, emoji });
   if (error) return console.error(error);
   e.target.reset();
+  document.getElementById("goal-emoji").value = "🎯";
   await loadGoals();
 });
 
