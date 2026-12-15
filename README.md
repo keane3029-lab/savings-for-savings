@@ -41,4 +41,4 @@ open an issue on this repo, or use the report page on the site. include the page
 
 ## License
 
-TBD
+Apache License 2.0. see [LICENSE](LICENSE).
