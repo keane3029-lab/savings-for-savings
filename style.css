@@ -1,11 +1,11 @@
 :root {
-  --paper: #f6f3ec;
-  --ink: #1b1b18;
-  --ink-soft: #5c5a52;
-  --rule: #d8d3c6;
-  --accent: #1f4fd1;
-  --done: #1f7a4d;
-  --danger: #a42a2a;
+  --paper: #101312;
+  --ink: #e8ece6;
+  --ink-soft: #9aa39a;
+  --rule: #2a302c;
+  --accent: #b6ff3b;
+  --done: #3ddc84;
+  --danger: #ff6b6b;
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
@@ -125,7 +125,7 @@ input {
   padding: 0.6rem 0.7rem;
   font: inherit;
   color: var(--ink);
-  background: #fffdf8;
+  background: #181c1a;
   border: 1px solid var(--ink);
   border-radius: 0;
 }
