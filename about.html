@@ -21,7 +21,46 @@
     <section class="card">
       <h2>about</h2>
       <p>Savings to Savings is a savings tracker for savings. make a goal, log deposits, and watch the bar fill up.</p>
+      <p>the idea is simple. most savings apps want to be a bank, a budget app, and a dashboard all at once. this one only does the part that matters for most people: pick something you are saving for, put a number on it, and keep track of every deposit until you get there.</p>
       <p class="tagline">built by keane. plain html, js, css, with supabase for storage and sign in.</p>
+    </section>
+
+    <section class="card">
+      <h2>what you can do</h2>
+      <ul>
+        <li><strong>make a goal.</strong> give it a name, pick an emoji so it is easy to spot, and set a target amount.</li>
+        <li><strong>log deposits.</strong> every time you put money toward a goal, add the amount to its deposit log. the log stays with the goal so you can see how you got there.</li>
+        <li><strong>watch the bar.</strong> each goal shows a progress bar and a percentage. the bar fills as your deposits add up.</li>
+        <li><strong>hit it.</strong> when a goal reaches 100%, it turns gold so you know you got there.</li>
+        <li><strong>see the whole picture.</strong> the dashboard puts your goals together so you can check where everything stands at once.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>how to use it</h2>
+      <ol>
+        <li>open <a href="goals.html">goals</a> and make your first goal. start with one thing you actually want.</li>
+        <li>after each deposit, log it under that goal. small amounts count. the point is the habit of logging them.</li>
+        <li>check the bar when you need a push. a goal you keep coming back to is a goal you are more likely to reach.</li>
+        <li>sign in if you want your goals to follow you across devices. without signing in, you can still look around the site.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>sign in</h2>
+      <p>sign in uses an email and password. you can make an account from the sign in page with a username, an email, and a password. there is no email confirmation step, so you can start right away.</p>
+      <p>your goals and deposits are stored in supabase, tied to your account. signing in is what keeps them the same on every device you use.</p>
+    </section>
+
+    <section class="card">
+      <h2>how it is built</h2>
+      <p>there is no framework. the pages are plain html, the behavior is plain js, and the look is plain css. supabase handles the database and sign in. the site is deployed on vercel from the main branch of the public repo, so what is on main is what people see.</p>
+      <p>the repo is <a href="https://github.com/keane3029-lab/savings-for-savings">keane3029-lab/savings-for-savings</a> on github. if you want to read the code, change it, or point out something broken, start there.</p>
+    </section>
+
+    <section class="card">
+      <h2>the look</h2>
+      <p>the design is intentionally plain. a dark background, light text, and one bright accent color. the accent marks the parts that matter: the progress bar, links, and the buttons you press most. nothing else is decorated.</p>
     </section>
   </main>
 </body>
