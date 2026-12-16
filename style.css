@@ -1,17 +1,18 @@
-/* savings for savings: utilitarian direction.
-   white ground, black ink, one blue for things you can tap, one gold for a finished goal.
-   spacing sits on a 4px grid. one corner radius everywhere. no glow, no uppercase labels. */
+/* savings for savings: a ledger.
+   a wide grid, heavy display type, 2px ink rules, square tabs.
+   one signal orange for everything you can tap. one gold for a finished goal.
+   spacing on a 4px grid. one corner radius (none). no glow, no gradients, no uppercase labels. */
 
 :root {
   --bg: #ffffff;
-  --ink: #111111;
-  --ink-soft: #555555;
-  --rule: #d4d4d4;
-  --field: #f3f3f3;
-  --field-edge: #8a8a8a;
-  --accent: #1d4ed8;
-  --accent-press: #1e3a8a;
-  --done: #a16207;
+  --ink: #0d0d0d;
+  --ink-soft: #4a4a4a;
+  --field: #efefef;
+  --rule: #0d0d0d;
+  --accent: #c2410c;
+  --accent-press: #9a3412;
+  --gold: #facc15;
+  --gold-ink: #854d0e;
   --danger: #b91c1c;
 
   --s1: 4px;
@@ -21,9 +22,12 @@
   --s5: 24px;
   --s6: 32px;
   --s7: 48px;
+  --s8: 64px;
 
-  --r: 4px;
+  --line: 2px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
 
+  --display: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -35,38 +39,53 @@
 body {
   margin: 0;
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
   color: var(--ink);
   background: var(--bg);
 }
 
+/* the page is a grid: one column on phones, two columns on wide screens */
 main {
-  max-width: 40rem;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: var(--s6) var(--s4) var(--s7);
+  padding: var(--s5) var(--s4) var(--s8);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s6);
 }
 
 h1 {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-  margin: 0 0 var(--s4);
-  letter-spacing: -0.01em;
+  grid-column: 1 / -1;
+  font-family: var(--display);
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin: 0;
 }
 
-/* the home page gets a bigger first line */
+header {
+  grid-column: 1 / -1;
+  border-bottom: var(--line);
+  padding-bottom: var(--s5);
+}
+
 header h1 {
-  font-size: 40px;
-  line-height: 1.1;
-  margin-bottom: var(--s2);
+  font-size: clamp(56px, 11vw, 112px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  margin: 0 0 var(--s4);
 }
 
 h2 {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
-  margin: 0 0 var(--s3);
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 var(--s4);
+  padding-top: var(--s3);
+  border-top: 6px solid var(--ink);
 }
 
 p {
@@ -76,49 +95,77 @@ p {
 a {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  color: var(--accent-press);
 }
 
 a:active {
-  color: var(--accent-press);
+  color: var(--ink);
 }
 
 .tagline {
   color: var(--ink-soft);
 }
 
-/* nav: a row of plain links, no separators, with one rule beneath */
+/* nav: square tabs that invert on hover, wrapping cleanly on phones */
 nav.card {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2) var(--s4);
-  padding: 0 0 var(--s3);
-  margin: 0 0 var(--s6);
-  border-bottom: 1px solid var(--ink);
+  gap: var(--s2);
+  margin: 0;
 }
 
 nav.card a {
+  display: inline-block;
+  padding: var(--s2) var(--s3);
   color: var(--ink);
   text-decoration: none;
-  font-size: 14px;
-  padding: var(--s1) 0;
+  font-size: 15px;
+  font-weight: 700;
+  border: var(--line);
+  background: var(--bg);
 }
 
 nav.card a:hover {
-  color: var(--accent);
-  text-decoration: underline;
+  background: var(--ink);
+  color: var(--bg);
 }
 
-/* sections: spaced apart, no boxes, no labels */
+nav.card a:active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* sections: each one is a bordered panel with a heavy top rule */
 .card {
   padding: 0;
-  margin: 0 0 var(--s7);
+  margin: 0;
   border: none;
   background: none;
+  min-width: 0;
+}
+
+@media (min-width: 880px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s7);
+  }
+
+  /* lone blocks that should run the full width */
+  h1,
+  header,
+  nav.card,
+  #goals,
+  #undo-bar,
+  .span-2 {
+    grid-column: 1 / -1;
+  }
 }
 
 form {
@@ -131,55 +178,59 @@ form {
 input {
   flex: 1 1 10rem;
   min-width: 0;
-  min-height: 44px;
+  min-height: 48px;
   padding: var(--s3);
   font: inherit;
   color: var(--ink);
   background: var(--bg);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--r);
+  border: var(--line);
+  border-radius: 0;
 }
 
 input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 input::placeholder {
-  color: #767676;
+  color: #6b6b6b;
 }
 
+/* buttons: a solid block that snaps down onto its own shadow when pressed */
 button {
-  min-height: 44px;
-  padding: var(--s3) var(--s4);
+  min-height: 48px;
+  padding: var(--s3) var(--s5);
   font: inherit;
-  font-weight: 600;
+  font-weight: 800;
   color: #ffffff;
   background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: var(--r);
+  border: var(--line);
+  border-radius: 0;
+  box-shadow: var(--shadow);
   cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 button:hover {
   background: var(--accent-press);
-  border-color: var(--accent-press);
 }
 
 button:active {
-  background: #172554;
-  border-color: #172554;
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
 }
 
 button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
-/* goals: each one is a ruled block */
+/* goals: each one is a bordered ticket */
 .goal {
-  padding: var(--s5) 0;
-  border-top: 1px solid var(--rule);
+  padding: var(--s5);
+  margin: 0 0 var(--s5);
+  border: var(--line);
+  background: var(--bg);
 }
 
 .goal header {
@@ -187,11 +238,14 @@ button:focus-visible {
   justify-content: space-between;
   align-items: baseline;
   gap: var(--s4);
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .goal header strong {
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 800;
 }
 
 .goal p {
@@ -201,23 +255,25 @@ button:focus-visible {
 
 .percent-line {
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .big-percent {
-  font-family: var(--mono);
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.1;
-  margin: var(--s2) 0 0;
+  font-family: var(--display);
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: var(--s3) 0 0;
   color: var(--ink);
 }
 
+/* the bar is a ledger strip: a framed box with an ink fill */
 .bar {
-  height: 8px;
+  height: 20px;
   margin: var(--s4) 0 var(--s2);
   background: var(--field);
-  border-radius: var(--r);
+  border: var(--line);
   overflow: hidden;
 }
 
@@ -225,12 +281,13 @@ button:focus-visible {
 .bar-fill {
   height: 100%;
   background: var(--ink);
-  border-radius: var(--r);
   transition: width 0.5s ease;
 }
 
 .deposit-form {
-  margin-top: var(--s4);
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: var(--line);
 }
 
 .deposits {
@@ -238,32 +295,35 @@ button:focus-visible {
   padding: 0;
   margin: var(--s4) 0 0;
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-soft);
 }
 
 .deposits li {
   padding: var(--s2) 0;
-  border-top: 1px solid var(--rule);
+  border-top: 1px dashed var(--ink);
 }
 
 .delete {
   min-height: 0;
   padding: var(--s1) 0;
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--danger);
   background: none;
   border: none;
+  box-shadow: none;
   text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .delete:hover,
 .delete:active {
-  color: var(--danger);
+  color: var(--ink);
   background: none;
   border: none;
-  text-decoration-thickness: 2px;
+  box-shadow: none;
+  transform: none;
 }
 
 [hidden] {
@@ -279,93 +339,101 @@ button:focus-visible {
   }
 }
 
-/* saving plans: a recurring amount per goal, with a plain note when behind */
+/* saving plans */
 .plan {
   margin: var(--s4) 0 0;
 }
 
 .plan summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--accent);
 }
 
 .plan-line {
-  font-size: 16px;
+  font-size: 17px;
   color: var(--ink);
   margin: 0 0 var(--s2);
 }
 
 .plan-status {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-soft);
   margin: 0 0 var(--s2);
 }
 
+/* a missed plan is stated plainly in ink, not coloured */
 .plan-status.nudge {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .plan-form select {
   flex: 1 1 8rem;
   min-width: 0;
-  min-height: 44px;
+  min-height: 48px;
   padding: var(--s3);
   font: inherit;
   color: var(--ink);
   background: var(--bg);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--r);
+  border: var(--line);
+  border-radius: 0;
 }
 
 .plan-form select[hidden] {
   display: none;
 }
 
+/* link buttons are plain underlined text, still tappable */
 .link-button {
   min-height: 0;
   padding: var(--s1) 0;
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--accent);
   background: none;
   border: none;
+  box-shadow: none;
   text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .link-button:hover {
   color: var(--accent-press);
   background: none;
   border: none;
+  box-shadow: none;
 }
 
 .link-button:active {
   color: var(--ink);
   background: none;
   border: none;
+  box-shadow: none;
+  transform: none;
 }
 
-/* a notice, not a button: ink with a rule on the left */
+/* a notice, not a button: a heavy ink block on the left */
 .nudge-banner {
-  padding: var(--s3) var(--s4);
+  padding: var(--s4);
   margin: 0 0 var(--s5);
   background: var(--field);
-  border-left: 4px solid var(--ink);
-  border-radius: var(--r);
+  border-left: 8px solid var(--ink);
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 800;
 }
 
-/* ledger: the history for each goal, with filters, notes, edit, and delete */
+/* ledger: the history for each goal */
 .ledger {
   margin: var(--s4) 0 0;
 }
 
 .ledger summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--accent);
   margin-bottom: var(--s2);
 }
@@ -376,7 +444,7 @@ button:focus-visible {
   align-items: center;
   gap: var(--s2) var(--s4);
   margin: 0 0 var(--s2);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-soft);
 }
 
@@ -388,13 +456,13 @@ button:focus-visible {
 
 .ledger-filters input {
   flex: 0 1 auto;
-  min-height: 36px;
+  min-height: 40px;
   padding: var(--s2);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .ledger-total {
-  font-size: 14px;
+  font-size: 15px;
   margin: 0 0 var(--s2);
 }
 
@@ -402,6 +470,7 @@ button:focus-visible {
   list-style: none;
   padding: 0;
   margin: 0;
+  border-top: var(--line);
 }
 
 .ledger-row {
@@ -409,9 +478,9 @@ button:focus-visible {
   grid-template-columns: 1fr auto;
   gap: var(--s1) var(--s3);
   padding: var(--s3) 0;
-  border-top: 1px solid var(--rule);
+  border-bottom: 1px dashed var(--ink);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-soft);
 }
 
@@ -422,7 +491,7 @@ button:focus-visible {
 .ledger-row .note {
   grid-column: 1;
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 17px;
   color: var(--ink);
 }
 
@@ -434,6 +503,7 @@ button:focus-visible {
 .ledger-row .amt {
   grid-column: 2;
   justify-self: end;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -458,7 +528,7 @@ button:focus-visible {
 }
 
 .edit-form input {
-  font-size: 14px;
+  font-size: 15px;
   padding: var(--s2);
 }
 
@@ -466,7 +536,7 @@ button:focus-visible {
   color: var(--danger);
 }
 
-/* the undo bar is a plain ink strip, no glow */
+/* the undo bar is a solid ink strip, no glow */
 .undo-bar {
   position: fixed;
   left: 50%;
@@ -478,27 +548,29 @@ button:focus-visible {
   padding: var(--s3) var(--s4);
   background: var(--ink);
   color: #ffffff;
-  font-size: 14px;
-  border-radius: var(--r);
+  font-size: 15px;
   max-width: calc(100vw - 32px);
 }
 
 .undo-bar .undo-btn {
-  background: #ffffff;
+  background: var(--gold);
   color: var(--ink);
-  border-color: #ffffff;
+  border-color: var(--gold);
   min-height: 36px;
   padding: var(--s2) var(--s3);
+  box-shadow: none;
 }
 
 .undo-bar .undo-btn:hover {
-  background: var(--field);
-  border-color: var(--field);
+  background: #fde047;
+  border-color: #fde047;
 }
 
 .undo-bar .undo-btn:active {
-  background: #cfcfcf;
-  border-color: #cfcfcf;
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: none;
+  box-shadow: none;
 }
 
 /* target date and pace */
@@ -508,7 +580,8 @@ button:focus-visible {
 
 .pace summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--accent);
 }
 
@@ -524,16 +597,16 @@ button:focus-visible {
 .pace-rates li {
   display: flex;
   flex-direction: column;
-  padding: var(--s2) 0;
-  border-top: 1px solid var(--rule);
+  padding: var(--s2) var(--s3);
+  border: var(--line);
   font-size: 14px;
   color: var(--ink-soft);
 }
 
 .pace-rates strong {
-  font-family: var(--mono);
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 900;
   color: var(--ink);
 }
 
@@ -541,10 +614,10 @@ button:focus-visible {
   margin-top: var(--s2);
 }
 
-/* celebrations: the sound toggle and the confetti */
+/* celebrations */
 .sound-toggle {
   margin: 0 0 var(--s2);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .confetti-layer {
@@ -573,26 +646,29 @@ button:focus-visible {
   }
 }
 
-/* home page only: the numbered steps */
+/* home page: big numerals in a ruled list */
 .steps {
   list-style: none;
   padding: 0;
+  margin: 0;
   counter-reset: step;
+  border-top: var(--line);
 }
 
 .steps li {
   position: relative;
-  padding: 0 0 var(--s5) 48px;
+  padding: var(--s4) 0 var(--s4) 64px;
+  border-bottom: 1px solid var(--ink);
   counter-increment: step;
 }
 
 .steps li::before {
-  content: counter(step);
+  content: counter(step, decimal-leading-zero);
   position: absolute;
   left: 0;
-  top: -4px;
-  font-family: var(--mono);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
+  top: var(--s3);
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
 }
