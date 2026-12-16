@@ -346,10 +346,9 @@ function render() {
 
     const fill = el.querySelector(".bar-fill");
     if (hitGoal) {
-      fill.style.background = "linear-gradient(90deg, #fbbf24, #fde68a)";
-      fill.style.boxShadow = "0 0 12px rgba(251, 191, 36, 0.6)";
-      el.querySelector(".big-percent").textContent = "🏆 goal hit";
-      el.querySelector(".big-percent").style.color = "#fbbf24";
+      fill.style.background = "var(--done)";
+      el.querySelector(".big-percent").textContent = "goal hit";
+      el.querySelector(".big-percent").style.color = "var(--done)";
     }
 
     el.querySelector(".pace-slot").appendChild(buildPace(goal));

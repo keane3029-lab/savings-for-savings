@@ -1,18 +1,31 @@
+/* savings for savings: utilitarian direction.
+   white ground, black ink, one blue for things you can tap, one gold for a finished goal.
+   spacing sits on a 4px grid. one corner radius everywhere. no glow, no uppercase labels. */
+
 :root {
-  --paper: #101312;
-  --ink: #e8ece6;
-  --ink-soft: #9aa39a;
-  --rule: #2a302c;
-  --accent: #b6ff3b;
-  --done: #3ddc84;
-  --danger: #ff6b6b;
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2.5rem;
-  --serif: Georgia, "Times New Roman", serif;
-  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg: #ffffff;
+  --ink: #111111;
+  --ink-soft: #555555;
+  --rule: #d4d4d4;
+  --field: #f3f3f3;
+  --field-edge: #8a8a8a;
+  --accent: #1d4ed8;
+  --accent-press: #1e3a8a;
+  --done: #a16207;
+  --danger: #b91c1c;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --r: 4px;
+
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 * {
@@ -22,39 +35,42 @@
 body {
   margin: 0;
   font-family: var(--sans);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--bg);
 }
 
 main {
   max-width: 40rem;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-2) 5rem;
+  padding: var(--s6) var(--s4) var(--s7);
 }
 
 h1 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 2.6rem;
-  line-height: 1.1;
-  margin: 0 0 var(--space-1);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 var(--s4);
   letter-spacing: -0.01em;
 }
 
+/* the home page gets a bigger first line */
+header h1 {
+  font-size: 40px;
+  line-height: 1.1;
+  margin-bottom: var(--s2);
+}
+
 h2 {
-  font-family: var(--sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 0 0 var(--space-2);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 var(--s3);
 }
 
 p {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--s3);
 }
 
 a {
@@ -67,30 +83,29 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+a:active {
+  color: var(--accent-press);
+}
+
 .tagline {
   color: var(--ink-soft);
 }
 
-/* nav: a plain row of text links with a rule under it */
+/* nav: a row of plain links, no separators, with one rule beneath */
 nav.card {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  padding: var(--space-1) 0 var(--space-2);
-  margin: 0 0 var(--space-4);
-  border-bottom: 1px solid var(--rule);
-  background: none;
-  border-radius: 0;
-  box-shadow: none;
+  gap: var(--s2) var(--s4);
+  padding: 0 0 var(--s3);
+  margin: 0 0 var(--s6);
+  border-bottom: 1px solid var(--ink);
 }
 
 nav.card a {
   color: var(--ink);
   text-decoration: none;
-  font-size: 0.95rem;
-  padding: 0;
-  border: none;
-  background: none;
+  font-size: 14px;
+  padding: var(--s1) 0;
 }
 
 nav.card a:hover {
@@ -98,36 +113,31 @@ nav.card a:hover {
   text-decoration: underline;
 }
 
-/* sections: separated by rules, not boxes */
+/* sections: spaced apart, no boxes, no labels */
 .card {
-  padding: var(--space-3) 0;
-  margin: 0 0 var(--space-3);
-  border-top: 1px solid var(--rule);
+  padding: 0;
+  margin: 0 0 var(--s7);
+  border: none;
   background: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.card:first-of-type {
-  border-top: none;
 }
 
 form {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
+  gap: var(--s2);
+  margin: var(--s4) 0 0;
 }
 
 input {
   flex: 1 1 10rem;
   min-width: 0;
-  padding: 0.6rem 0.7rem;
+  min-height: 44px;
+  padding: var(--s3);
   font: inherit;
   color: var(--ink);
-  background: #181c1a;
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  background: var(--bg);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--r);
 }
 
 input:focus {
@@ -136,23 +146,29 @@ input:focus {
 }
 
 input::placeholder {
-  color: #8d8a80;
+  color: #767676;
 }
 
 button {
-  padding: 0.6rem 1rem;
+  min-height: 44px;
+  padding: var(--s3) var(--s4);
   font: inherit;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  color: #ffffff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
   cursor: pointer;
 }
 
 button:hover {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-press);
+  border-color: var(--accent-press);
+}
+
+button:active {
+  background: #172554;
+  border-color: #172554;
 }
 
 button:focus-visible {
@@ -162,7 +178,7 @@ button:focus-visible {
 
 /* goals: each one is a ruled block */
 .goal {
-  padding: var(--space-3) 0;
+  padding: var(--s5) 0;
   border-top: 1px solid var(--rule);
 }
 
@@ -170,69 +186,71 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: var(--s4);
 }
 
 .goal header strong {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.35rem;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .goal p {
   color: var(--ink-soft);
-  margin: var(--space-1) 0 0;
+  margin: var(--s2) 0 0;
 }
 
 .percent-line {
   font-family: var(--mono);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .big-percent {
   font-family: var(--mono);
-  font-size: 1.8rem !important;
-  font-weight: 600;
-  margin: var(--space-1) 0 0 !important;
-  color: var(--ink) !important;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: var(--s2) 0 0;
+  color: var(--ink);
 }
 
 .bar {
-  height: 0.6rem;
-  margin: var(--space-2) 0 var(--space-1);
-  background: var(--rule);
-  border-radius: 0;
+  height: 8px;
+  margin: var(--s4) 0 var(--s2);
+  background: var(--field);
+  border-radius: var(--r);
   overflow: hidden;
 }
 
+/* the fill is ink, not accent: it shows progress, it is not something to tap */
 .bar-fill {
   height: 100%;
-  background: var(--accent);
-  border-radius: 0;
+  background: var(--ink);
+  border-radius: var(--r);
   transition: width 0.5s ease;
 }
 
 .deposit-form {
-  margin-top: var(--space-2);
+  margin-top: var(--s4);
 }
 
 .deposits {
   list-style: none;
   padding: 0;
-  margin: var(--space-2) 0 0;
+  margin: var(--s4) 0 0;
   font-family: var(--mono);
-  font-size: 0.85rem;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
 .deposits li {
-  padding: 0.35rem 0;
+  padding: var(--s2) 0;
   border-top: 1px solid var(--rule);
 }
 
 .delete {
-  padding: 0;
-  font-size: 0.85rem;
+  min-height: 0;
+  padding: var(--s1) 0;
+  font-size: 14px;
   font-weight: 400;
   color: var(--danger);
   background: none;
@@ -240,24 +258,16 @@ button:focus-visible {
   text-decoration: underline;
 }
 
-.delete:hover {
+.delete:hover,
+.delete:active {
   color: var(--danger);
   background: none;
+  border: none;
   text-decoration-thickness: 2px;
 }
 
 [hidden] {
   display: none !important;
-}
-
-@media (max-width: 360px) {
-  body {
-    font-size: 16px;
-  }
-
-  h1 {
-    font-size: 2rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,42 +279,44 @@ button:focus-visible {
   }
 }
 
-/* saving plans: a recurring amount per goal, with a gentle nudge when behind */
+/* saving plans: a recurring amount per goal, with a plain note when behind */
 .plan {
-  margin: var(--space-2) 0 0;
+  margin: var(--s4) 0 0;
 }
 
 .plan summary {
   cursor: pointer;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
+  font-size: 14px;
+  color: var(--accent);
 }
 
 .plan-line {
-  font-size: 0.95rem;
+  font-size: 16px;
   color: var(--ink);
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--s2);
 }
 
 .plan-status {
-  font-size: 0.9rem;
+  font-size: 14px;
   color: var(--ink-soft);
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--s2);
 }
 
 .plan-status.nudge {
-  color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .plan-form select {
   flex: 1 1 8rem;
   min-width: 0;
-  padding: 0.6rem 0.7rem;
+  min-height: 44px;
+  padding: var(--s3);
   font: inherit;
   color: var(--ink);
-  background: #181c1a;
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  background: var(--bg);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--r);
 }
 
 .plan-form select[hidden] {
@@ -312,65 +324,78 @@ button:focus-visible {
 }
 
 .link-button {
-  padding: 0;
-  font-size: 0.85rem;
+  min-height: 0;
+  padding: var(--s1) 0;
+  font-size: 14px;
   font-weight: 400;
-  color: var(--ink-soft);
+  color: var(--accent);
   background: none;
   border: none;
   text-decoration: underline;
 }
 
 .link-button:hover {
-  color: var(--accent);
+  color: var(--accent-press);
   background: none;
+  border: none;
 }
 
+.link-button:active {
+  color: var(--ink);
+  background: none;
+  border: none;
+}
+
+/* a notice, not a button: ink with a rule on the left */
 .nudge-banner {
-  padding: var(--space-1) var(--space-2);
-  margin: 0 0 var(--space-3);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: 0.95rem;
+  padding: var(--s3) var(--s4);
+  margin: 0 0 var(--s5);
+  background: var(--field);
+  border-left: 4px solid var(--ink);
+  border-radius: var(--r);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 /* ledger: the history for each goal, with filters, notes, edit, and delete */
 .ledger {
-  margin: var(--space-2) 0 0;
+  margin: var(--s4) 0 0;
 }
 
 .ledger summary {
   cursor: pointer;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
-  margin-bottom: var(--space-1);
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: var(--s2);
 }
 
 .ledger-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin: 0 0 var(--space-1);
-  font-size: 0.9rem;
+  gap: var(--s2) var(--s4);
+  margin: 0 0 var(--s2);
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
 .ledger-filters label {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--s2);
 }
 
 .ledger-filters input {
   flex: 0 1 auto;
-  padding: 0.4rem 0.5rem;
-  font-size: 0.9rem;
+  min-height: 36px;
+  padding: var(--s2);
+  font-size: 14px;
 }
 
 .ledger-total {
-  font-size: 0.85rem;
-  margin: 0 0 var(--space-1);
+  font-size: 14px;
+  margin: 0 0 var(--s2);
 }
 
 .ledger-list {
@@ -382,11 +407,11 @@ button:focus-visible {
 .ledger-row {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.15rem 0.75rem;
-  padding: 0.6rem 0;
+  gap: var(--s1) var(--s3);
+  padding: var(--s3) 0;
   border-top: 1px solid var(--rule);
   font-family: var(--mono);
-  font-size: 0.85rem;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
@@ -397,7 +422,7 @@ button:focus-visible {
 .ledger-row .note {
   grid-column: 1;
   font-family: var(--sans);
-  font-size: 0.95rem;
+  font-size: 16px;
   color: var(--ink);
 }
 
@@ -420,8 +445,8 @@ button:focus-visible {
 .ledger-row .row-actions {
   grid-column: 1 / -1;
   display: flex;
-  gap: var(--space-2);
-  margin-top: 0.2rem;
+  gap: var(--s4);
+  margin-top: var(--s1);
 }
 
 .ledger-edit {
@@ -433,87 +458,93 @@ button:focus-visible {
 }
 
 .edit-form input {
-  font-size: 0.9rem;
-  padding: 0.45rem 0.55rem;
+  font-size: 14px;
+  padding: var(--s2);
 }
 
 .link-button.danger {
   color: var(--danger);
 }
 
+/* the undo bar is a plain ink strip, no glow */
 .undo-bar {
   position: fixed;
   left: 50%;
-  bottom: 1.25rem;
+  bottom: var(--s5);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 0.6rem 0.9rem;
+  gap: var(--s4);
+  padding: var(--s3) var(--s4);
   background: var(--ink);
-  color: var(--paper);
-  font-size: 0.9rem;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
-  max-width: calc(100vw - 2rem);
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: var(--r);
+  max-width: calc(100vw - 32px);
 }
 
 .undo-bar .undo-btn {
-  background: var(--paper);
+  background: #ffffff;
   color: var(--ink);
-  border-color: var(--paper);
-  padding: 0.35rem 0.8rem;
+  border-color: #ffffff;
+  min-height: 36px;
+  padding: var(--s2) var(--s3);
 }
 
 .undo-bar .undo-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--paper);
+  background: var(--field);
+  border-color: var(--field);
+}
+
+.undo-bar .undo-btn:active {
+  background: #cfcfcf;
+  border-color: #cfcfcf;
 }
 
 /* target date and pace */
 .pace {
-  margin: var(--space-2) 0 0;
+  margin: var(--s4) 0 0;
 }
 
 .pace summary {
   cursor: pointer;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
+  font-size: 14px;
+  color: var(--accent);
 }
 
 .pace-rates {
   list-style: none;
   padding: 0;
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--s2);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-1);
+  gap: var(--s2);
 }
 
 .pace-rates li {
   display: flex;
   flex-direction: column;
-  padding: 0.5rem 0;
+  padding: var(--s2) 0;
   border-top: 1px solid var(--rule);
-  font-size: 0.8rem;
+  font-size: 14px;
   color: var(--ink-soft);
 }
 
 .pace-rates strong {
   font-family: var(--mono);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--ink);
 }
 
 .pace-form {
-  margin-top: var(--space-1);
+  margin-top: var(--s2);
 }
 
-/* celebrations: confetti when a goal is hit, and the sound toggle */
+/* celebrations: the sound toggle and the confetti */
 .sound-toggle {
-  margin: 0 0 var(--space-1);
-  font-size: 0.85rem;
+  margin: 0 0 var(--s2);
+  font-size: 14px;
 }
 
 .confetti-layer {
@@ -540,4 +571,28 @@ button:focus-visible {
     transform: translate(var(--drift), 110vh) rotate(var(--spin));
     opacity: 0;
   }
+}
+
+/* home page only: the numbered steps */
+.steps {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding: 0 0 var(--s5) 48px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -4px;
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
 }
