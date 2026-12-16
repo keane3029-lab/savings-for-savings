@@ -2,11 +2,13 @@ const { url, publishableKey } = window.SUPABASE_CONFIG;
 const db = window.supabase.createClient(url, publishableKey);
 
 let goals = [];
+const ledgerFilters = {};   // goal id -> { from, to } date filter, kept across re-renders
+let editingDepositId = null; // the deposit row currently open for editing
 
 async function loadGoals() {
   const { data, error } = await db
     .from("goals")
-    .select("id, name, emoji, target, deposits(id, amount, created_at), schedules(id, frequency, weekday, amount, created_at)")
+    .select("id, name, emoji, target, deposits(id, amount, note, created_at), schedules(id, frequency, weekday, amount, created_at)")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -22,7 +24,7 @@ async function loadGoals() {
       emoji: g.emoji || "🎯",
       target: Number(g.target),
       deposits: (g.deposits || [])
-        .map((d) => ({ id: d.id, amount: Number(d.amount), date: d.created_at }))
+        .map((d) => ({ id: d.id, amount: Number(d.amount), note: d.note || "", date: d.created_at }))
         .sort((a, b) => new Date(a.date) - new Date(b.date)),
       plan: raw
         ? { id: raw.id, frequency: raw.frequency, weekday: raw.weekday, amount: Number(raw.amount), created_at: raw.created_at }
@@ -38,6 +40,26 @@ function totalSaved(goal) {
 
 function formatMoney(n) {
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// a short undo bar at the bottom. the last action wins; it hides itself after 8 seconds
+let undoTimer = null;
+
+function showUndo(message, onUndo) {
+  const bar = document.getElementById("undo-bar");
+  bar.querySelector(".undo-text").textContent = message;
+  bar.hidden = false;
+  bar.querySelector(".undo-btn").onclick = async () => {
+    hideUndo();
+    await onUndo();
+  };
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 8000);
+}
+
+function hideUndo() {
+  document.getElementById("undo-bar").hidden = true;
+  clearTimeout(undoTimer);
 }
 
 function planBlockHTML(goal) {
@@ -68,6 +90,153 @@ function planBlockHTML(goal) {
       <button class="link-button" data-action="remove-plan" type="button">stop plan</button>
     </div>
   `;
+}
+
+// the ledger for one goal: filterable history with notes, edit, and delete (with undo)
+function buildLedger(goal) {
+  const wrap = document.createElement("details");
+  wrap.className = "ledger";
+  wrap.open = true;
+
+  if (!ledgerFilters[goal.id]) ledgerFilters[goal.id] = { from: "", to: "" };
+  const filter = ledgerFilters[goal.id];
+
+  wrap.innerHTML = `
+    <summary>history (${goal.deposits.length})</summary>
+    <div class="ledger-filters">
+      <label>from <input class="f-from" type="date" value="${filter.from}"></label>
+      <label>to <input class="f-to" type="date" value="${filter.to}"></label>
+      <button class="link-button f-clear" type="button">clear</button>
+    </div>
+    <p class="tagline ledger-total"></p>
+    <ul class="ledger-list"></ul>
+  `;
+
+  const fromEl = wrap.querySelector(".f-from");
+  const toEl = wrap.querySelector(".f-to");
+  const totalEl = wrap.querySelector(".ledger-total");
+  const list = wrap.querySelector(".ledger-list");
+
+  const drawRows = () => {
+    list.innerHTML = "";
+    const f = ledgerFilters[goal.id];
+    const all = withRunningTotal(goal.deposits);
+    const shown = filterDeposits(all, f.from, f.to).reverse();
+    const inView = shown.reduce((sum, d) => sum + d.amount, 0);
+    totalEl.textContent = shown.length
+      ? `${shown.length} deposit${shown.length === 1 ? "" : "s"} in view, ${formatMoney(inView)} total`
+      : "no deposits in this range";
+    shown.forEach((d) => {
+      list.appendChild(d.id === editingDepositId ? editRow(d) : ledgerRow(d));
+    });
+  };
+
+  const ledgerRow = (d) => {
+    const li = document.createElement("li");
+    li.className = "ledger-row";
+    li.innerHTML = `
+      <span class="when"></span>
+      <span class="note"></span>
+      <span class="amt">+${formatMoney(d.amount)}</span>
+      <span class="running">= ${formatMoney(d.running)}</span>
+      <span class="row-actions">
+        <button class="link-button" data-a="edit" type="button">edit</button>
+        <button class="link-button danger" data-a="delete" type="button">delete</button>
+      </span>
+    `;
+    li.querySelector(".when").textContent = formatWhen(d.date);
+    li.querySelector(".note").textContent = d.note || "no note";
+    if (!d.note) li.querySelector(".note").classList.add("muted");
+
+    li.querySelector('[data-a="edit"]').addEventListener("click", () => {
+      editingDepositId = d.id;
+      drawRows();
+    });
+
+    li.querySelector('[data-a="delete"]').addEventListener("click", async () => {
+      const { error } = await db.from("deposits").delete().eq("id", d.id);
+      if (error) return console.error(error);
+      if (editingDepositId === d.id) editingDepositId = null;
+      await loadGoals();
+      showUndo(`deleted +${formatMoney(d.amount)}`, async () => {
+        const { error: undoError } = await db.from("deposits").insert({
+          id: d.id,
+          goal_id: goal.id,
+          amount: d.amount,
+          note: d.note,
+          created_at: d.date,
+        });
+        if (undoError) return console.error(undoError);
+        await loadGoals();
+      });
+    });
+
+    return li;
+  };
+
+  const editRow = (d) => {
+    const li = document.createElement("li");
+    li.className = "ledger-row ledger-edit";
+    li.innerHTML = `
+      <form class="edit-form">
+        <input class="e-when" type="datetime-local" value="${toDateTimeInput(d.date)}" required>
+        <input class="e-amount" type="number" min="0.01" step="0.01" value="${d.amount}" required>
+        <input class="e-note" type="text" maxlength="140" placeholder="note (optional)" value="">
+        <button type="submit">save</button>
+        <button class="link-button e-cancel" type="button">cancel</button>
+      </form>
+    `;
+    li.querySelector(".e-note").value = d.note || "";
+
+    li.querySelector(".e-cancel").addEventListener("click", () => {
+      editingDepositId = null;
+      drawRows();
+    });
+
+    li.querySelector(".edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = parseFloat(li.querySelector(".e-amount").value);
+      if (!amount || amount <= 0) return;
+      const changes = {
+        amount,
+        note: li.querySelector(".e-note").value.trim(),
+        created_at: fromDateTimeInput(li.querySelector(".e-when").value),
+      };
+      const { error } = await db.from("deposits").update(changes).eq("id", d.id);
+      if (error) return console.error(error);
+      editingDepositId = null;
+      await loadGoals();
+      showUndo("edit saved", async () => {
+        const { error: undoError } = await db.from("deposits").update({
+          amount: d.amount,
+          note: d.note,
+          created_at: d.date,
+        }).eq("id", d.id);
+        if (undoError) return console.error(undoError);
+        await loadGoals();
+      });
+    });
+
+    return li;
+  };
+
+  fromEl.addEventListener("change", () => {
+    ledgerFilters[goal.id].from = fromEl.value;
+    drawRows();
+  });
+  toEl.addEventListener("change", () => {
+    ledgerFilters[goal.id].to = toEl.value;
+    drawRows();
+  });
+  wrap.querySelector(".f-clear").addEventListener("click", () => {
+    ledgerFilters[goal.id] = { from: "", to: "" };
+    fromEl.value = "";
+    toEl.value = "";
+    drawRows();
+  });
+
+  drawRows();
+  return wrap;
 }
 
 function render() {
@@ -105,10 +274,11 @@ function render() {
       <p class="big-percent">${rawPercent.toFixed(1)}%</p>
       ${planBlockHTML(goal)}
       <form class="deposit-form">
-        <input type="number" min="0.01" step="0.01" placeholder="deposit amount" required>
+        <input class="d-amount" type="number" min="0.01" step="0.01" placeholder="deposit amount" required>
+        <input class="d-note" type="text" maxlength="140" placeholder="note (optional)">
         <button type="submit">deposit</button>
       </form>
-      <ul class="deposits"></ul>
+      <div class="ledger-slot"></div>
     `;
 
     el.querySelector("strong").textContent = `${goal.emoji} ${goal.name}`;
@@ -121,12 +291,7 @@ function render() {
       el.querySelector(".big-percent").style.color = "#fbbf24";
     }
 
-    const list = el.querySelector(".deposits");
-    goal.deposits.slice().reverse().forEach((d) => {
-      const li = document.createElement("li");
-      li.textContent = `${new Date(d.date).toLocaleDateString()} · +${formatMoney(d.amount)}`;
-      list.appendChild(li);
-    });
+    el.querySelector(".ledger-slot").appendChild(buildLedger(goal));
 
     el.querySelector('[data-action="delete-goal"]').addEventListener("click", async () => {
       const { error } = await db.from("goals").delete().eq("id", goal.id);
@@ -174,10 +339,10 @@ function render() {
 
     el.querySelector(".deposit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const input = e.target.querySelector("input");
-      const amount = parseFloat(input.value);
+      const amount = parseFloat(el.querySelector(".d-amount").value);
+      const note = el.querySelector(".d-note").value.trim();
       if (!amount || amount <= 0) return;
-      const { error } = await db.from("deposits").insert({ goal_id: goal.id, amount });
+      const { error } = await db.from("deposits").insert({ goal_id: goal.id, amount, note });
       if (error) return console.error(error);
       await loadGoals();
     });
