@@ -11,6 +11,7 @@ live site: https://savings-for-savings.vercel.app
 - **Progress bar**: each goal shows a bar and a percentage that fills as deposits add up.
 - **Done state**: a goal that reaches 100% is marked gold.
 - **Ledger**: each goal has a history with timestamps and notes. filter by date, edit a deposit, or delete one and undo it right away.
+- **Target date and pace**: give a goal a target date and the goals page shows how much it takes per day, week, or month, and whether you are ahead of or behind a straight line to that date.
 - **Saving plans**: set a fixed amount every week or every payday for a goal. the goals page checks your deposits against the plan and nudges you gently when you fall behind.
 - **Dashboard**: totals across all goals, including how many have been hit.
 - **Sign in**: email and password accounts so goals follow you across devices. sign up does not require email confirmation.
@@ -37,6 +38,7 @@ live site: https://savings-for-savings.vercel.app
 2. run `supabase/schema.sql` in your supabase project. run `supabase/add-emoji.sql` too if you want the emoji field.
    run `supabase/add-schedules.sql` too for saving plans.
    run `supabase/add-ledger.sql` too for deposit notes and editing.
+   run `supabase/add-deadline.sql` too for target dates.
 3. open `index.html` in a browser, or serve the folder with any static file server.
 
 ## Reporting a bug

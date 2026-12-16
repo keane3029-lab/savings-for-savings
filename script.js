@@ -8,7 +8,7 @@ let editingDepositId = null; // the deposit row currently open for editing
 async function loadGoals() {
   const { data, error } = await db
     .from("goals")
-    .select("id, name, emoji, target, deposits(id, amount, note, created_at), schedules(id, frequency, weekday, amount, created_at)")
+    .select("id, name, emoji, target, created_at, deadline, deposits(id, amount, note, created_at), schedules(id, frequency, weekday, amount, created_at)")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -23,6 +23,8 @@ async function loadGoals() {
       name: g.name,
       emoji: g.emoji || "🎯",
       target: Number(g.target),
+      created_at: g.created_at,
+      deadline: g.deadline || null,
       deposits: (g.deposits || [])
         .map((d) => ({ id: d.id, amount: Number(d.amount), note: d.note || "", date: d.created_at }))
         .sort((a, b) => new Date(a.date) - new Date(b.date)),
@@ -239,6 +241,63 @@ function buildLedger(goal) {
   return wrap;
 }
 
+// the target date and pace for one goal: days left, what it takes per day, week, and month,
+// and whether the savings are ahead of or behind a straight line to the date
+function buildPace(goal) {
+  const wrap = document.createElement("details");
+  wrap.className = "pace";
+  const saved = totalSaved(goal);
+  const status = paceStatus(goal, saved);
+  wrap.open = Boolean(status);
+
+  let body;
+  if (!status) {
+    body = '<p class="tagline">no target date yet. pick one and the pace shows up here.</p>';
+  } else if (status.passed) {
+    body = `<p class="plan-status ${status.state === "missed" ? "nudge" : ""}">${status.line}</p>`;
+  } else {
+    body = `
+      <p class="plan-line">due ${parseDayInput(goal.deadline).toLocaleDateString()} · ${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"} left</p>
+      <ul class="pace-rates">
+        <li><span>per day</span><strong>${planMoney(status.perDay)}</strong></li>
+        <li><span>per week</span><strong>${planMoney(status.perWeek)}</strong></li>
+        <li><span>per month</span><strong>${planMoney(status.perMonth)}</strong></li>
+      </ul>
+      <p class="plan-status ${status.state === "behind" ? "nudge" : ""}">${status.line}</p>
+    `;
+  }
+
+  wrap.innerHTML = `
+    <summary>target date and pace</summary>
+    ${body}
+    <form class="pace-form">
+      <input class="p-date" type="date" value="${goal.deadline || ""}" required>
+      <button type="submit">${goal.deadline ? "change date" : "set date"}</button>
+      ${goal.deadline ? '<button class="link-button p-clear" type="button">clear</button>' : ""}
+    </form>
+  `;
+
+  wrap.querySelector(".pace-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const value = wrap.querySelector(".p-date").value;
+    if (!value) return;
+    const { error } = await db.from("goals").update({ deadline: value }).eq("id", goal.id);
+    if (error) return console.error(error);
+    await loadGoals();
+  });
+
+  const clearBtn = wrap.querySelector(".p-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", async () => {
+      const { error } = await db.from("goals").update({ deadline: null }).eq("id", goal.id);
+      if (error) return console.error(error);
+      await loadGoals();
+    });
+  }
+
+  return wrap;
+}
+
 function render() {
   const container = document.getElementById("goals");
   container.innerHTML = "";
@@ -273,6 +332,7 @@ function render() {
       <p class="percent-line">${formatMoney(saved)} / ${formatMoney(goal.target)}</p>
       <p class="big-percent">${rawPercent.toFixed(1)}%</p>
       ${planBlockHTML(goal)}
+      <div class="pace-slot"></div>
       <form class="deposit-form">
         <input class="d-amount" type="number" min="0.01" step="0.01" placeholder="deposit amount" required>
         <input class="d-note" type="text" maxlength="140" placeholder="note (optional)">
@@ -291,6 +351,7 @@ function render() {
       el.querySelector(".big-percent").style.color = "#fbbf24";
     }
 
+    el.querySelector(".pace-slot").appendChild(buildPace(goal));
     el.querySelector(".ledger-slot").appendChild(buildLedger(goal));
 
     el.querySelector('[data-action="delete-goal"]').addEventListener("click", async () => {
@@ -358,7 +419,8 @@ document.getElementById("goal-form").addEventListener("submit", async (e) => {
   const target = parseFloat(document.getElementById("goal-target").value);
   if (!name || !target || target <= 0) return;
 
-  const { error } = await db.from("goals").insert({ name, target, emoji });
+  const deadline = document.getElementById("goal-deadline").value || null;
+  const { error } = await db.from("goals").insert({ name, target, emoji, deadline });
   if (error) return console.error(error);
   e.target.reset();
   document.getElementById("goal-emoji").value = "🎯";

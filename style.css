@@ -469,3 +469,43 @@ button:focus-visible {
   border-color: var(--accent);
   color: var(--paper);
 }
+
+/* target date and pace */
+.pace {
+  margin: var(--space-2) 0 0;
+}
+
+.pace summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.pace-rates {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-1);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+}
+
+.pace-rates li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.pace-rates strong {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pace-form {
+  margin-top: var(--space-1);
+}
