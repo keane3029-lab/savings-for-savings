@@ -6,7 +6,7 @@ let goals = [];
 async function loadGoals() {
   const { data, error } = await db
     .from("goals")
-    .select("id, name, emoji, target, deposits(id, amount, created_at)")
+    .select("id, name, emoji, target, deposits(id, amount, created_at), schedules(id, frequency, weekday, amount, created_at)")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -14,15 +14,21 @@ async function loadGoals() {
     return;
   }
 
-  goals = data.map((g) => ({
-    id: g.id,
-    name: g.name,
-    emoji: g.emoji || "🎯",
-    target: Number(g.target),
-    deposits: (g.deposits || [])
-      .map((d) => ({ id: d.id, amount: Number(d.amount), date: d.created_at }))
-      .sort((a, b) => new Date(a.date) - new Date(b.date)),
-  }));
+  goals = data.map((g) => {
+    const raw = Array.isArray(g.schedules) ? g.schedules[0] : g.schedules;
+    return {
+      id: g.id,
+      name: g.name,
+      emoji: g.emoji || "🎯",
+      target: Number(g.target),
+      deposits: (g.deposits || [])
+        .map((d) => ({ id: d.id, amount: Number(d.amount), date: d.created_at }))
+        .sort((a, b) => new Date(a.date) - new Date(b.date)),
+      plan: raw
+        ? { id: raw.id, frequency: raw.frequency, weekday: raw.weekday, amount: Number(raw.amount), created_at: raw.created_at }
+        : null,
+    };
+  });
   render();
 }
 
@@ -34,6 +40,36 @@ function formatMoney(n) {
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function planBlockHTML(goal) {
+  if (!goal.plan) {
+    const dayOptions = WEEKDAY_NAMES.map((name, i) => `<option value="${i}">${name}</option>`).join("");
+    return `
+      <details class="plan">
+        <summary>set up a saving plan</summary>
+        <form class="plan-form">
+          <select class="plan-frequency">
+            <option value="weekly">every week</option>
+            <option value="payday">every payday</option>
+          </select>
+          <select class="plan-weekday">${dayOptions}</select>
+          <input class="plan-amount" type="number" min="0.01" step="0.01" placeholder="amount each time" required>
+          <button type="submit">save plan</button>
+        </form>
+      </details>
+    `;
+  }
+
+  const status = planStatus(goal.plan, goal.deposits);
+  const statusClass = status.isBehind ? "plan-status nudge" : "plan-status";
+  return `
+    <div class="plan">
+      <p class="plan-line">saving ${describePlan(goal.plan)}</p>
+      <p class="${statusClass}">${nudgeText(status, goal.plan)}</p>
+      <button class="link-button" data-action="remove-plan" type="button">stop plan</button>
+    </div>
+  `;
+}
+
 function render() {
   const container = document.getElementById("goals");
   container.innerHTML = "";
@@ -41,6 +77,14 @@ function render() {
   if (goals.length === 0) {
     container.innerHTML = '<p class="tagline">no goals yet. add one above.</p>';
     return;
+  }
+
+  const behindCount = goals.filter((g) => g.plan && planStatus(g.plan, g.deposits).isBehind).length;
+  if (behindCount > 0) {
+    const banner = document.createElement("p");
+    banner.className = "nudge-banner";
+    banner.textContent = `heads up: ${behindCount} ${behindCount === 1 ? "goal is" : "goals are"} behind plan. no cap, catch up when you can.`;
+    container.appendChild(banner);
   }
 
   goals.forEach((goal) => {
@@ -59,6 +103,7 @@ function render() {
       <div class="bar"><div class="bar-fill" style="width: ${percent}%"></div></div>
       <p class="percent-line">${formatMoney(saved)} / ${formatMoney(goal.target)}</p>
       <p class="big-percent">${rawPercent.toFixed(1)}%</p>
+      ${planBlockHTML(goal)}
       <form class="deposit-form">
         <input type="number" min="0.01" step="0.01" placeholder="deposit amount" required>
         <button type="submit">deposit</button>
@@ -88,6 +133,44 @@ function render() {
       if (error) return console.error(error);
       await loadGoals();
     });
+
+    const removePlanBtn = el.querySelector('[data-action="remove-plan"]');
+    if (removePlanBtn) {
+      removePlanBtn.addEventListener("click", async () => {
+        const { error } = await db.from("schedules").delete().eq("goal_id", goal.id);
+        if (error) return console.error(error);
+        await loadGoals();
+      });
+    }
+
+    const planForm = el.querySelector(".plan-form");
+    if (planForm) {
+      const frequencySelect = planForm.querySelector(".plan-frequency");
+      const weekdaySelect = planForm.querySelector(".plan-weekday");
+      const syncWeekday = () => {
+        weekdaySelect.hidden = frequencySelect.value !== "weekly";
+      };
+      frequencySelect.addEventListener("change", syncWeekday);
+      syncWeekday();
+
+      planForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const amount = parseFloat(planForm.querySelector(".plan-amount").value);
+        if (!amount || amount <= 0) return;
+        const frequency = frequencySelect.value;
+        const row = {
+          goal_id: goal.id,
+          frequency,
+          weekday: frequency === "weekly" ? Number(weekdaySelect.value) : null,
+          amount,
+          // the plan starts counting from the moment it is saved
+          created_at: new Date().toISOString(),
+        };
+        const { error } = await db.from("schedules").upsert(row, { onConflict: "goal_id" });
+        if (error) return console.error(error);
+        await loadGoals();
+      });
+    }
 
     el.querySelector(".deposit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
