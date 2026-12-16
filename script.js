@@ -301,6 +301,7 @@ function buildPace(goal) {
 function render() {
   const container = document.getElementById("goals");
   container.innerHTML = "";
+  container.appendChild(soundToggleButton());
 
   if (goals.length === 0) {
     container.innerHTML = '<p class="tagline">no goals yet. add one above.</p>';
@@ -410,6 +411,13 @@ function render() {
 
     container.appendChild(el);
   });
+
+  // celebrate any goal that just reached its target
+  checkCelebrations(
+    goals
+      .filter((g) => totalSaved(g) >= g.target)
+      .map((g) => ({ id: g.id, name: g.name }))
+  );
 }
 
 document.getElementById("goal-form").addEventListener("submit", async (e) => {
