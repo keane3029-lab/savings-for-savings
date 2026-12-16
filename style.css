@@ -5,6 +5,7 @@
 
 :root {
   color-scheme: light;
+  --page: #e6f4f1;
   --bg: #ffffff;
   --ink: #0d0d0d;
   --ink-soft: #4a4a4a;
@@ -41,7 +42,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d0f13;
+  --page: #071a1d;
+  --bg: #101f24;
   --ink: #f2f2f0;
   --ink-soft: #b4b9c2;
   --field: #1a1e26;
@@ -62,7 +64,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0d0f13;
+    --page: #071a1d;
+  --bg: #101f24;
     --ink: #f2f2f0;
     --ink-soft: #b4b9c2;
     --field: #1a1e26;
@@ -91,7 +94,7 @@ body {
   font-size: 17px;
   line-height: 1.5;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--page);
 }
 
 /* the page is a grid: one column on phones, two columns on wide screens */
