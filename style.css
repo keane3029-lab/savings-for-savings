@@ -4,6 +4,7 @@
    spacing on a 4px grid. one corner radius (none). no glow, no gradients, no uppercase labels. */
 
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --ink: #0d0d0d;
   --ink-soft: #4a4a4a;
@@ -11,9 +12,15 @@
   --rule: #0d0d0d;
   --accent: #c2410c;
   --accent-press: #9a3412;
+  --on-accent: #ffffff;
   --gold: #facc15;
   --gold-ink: #854d0e;
   --danger: #b91c1c;
+  --c1: #ea580c;
+  --c2: #0d9488;
+  --c3: #7c3aed;
+  --c4: #ca8a04;
+  --c5: #db2777;
 
   --s1: 4px;
   --s2: 8px;
@@ -30,6 +37,48 @@
   --display: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0f13;
+  --ink: #f2f2f0;
+  --ink-soft: #b4b9c2;
+  --field: #1a1e26;
+  --rule: #f2f2f0;
+  --accent: #fb923c;
+  --accent-press: #fdba74;
+  --on-accent: #111111;
+  --gold: #facc15;
+  --gold-ink: #fde68a;
+  --danger: #f87171;
+  --c1: #fb923c;
+  --c2: #2dd4bf;
+  --c3: #a78bfa;
+  --c4: #facc15;
+  --c5: #f472b6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0f13;
+    --ink: #f2f2f0;
+    --ink-soft: #b4b9c2;
+    --field: #1a1e26;
+    --rule: #f2f2f0;
+    --accent: #fb923c;
+    --accent-press: #fdba74;
+    --on-accent: #111111;
+    --gold: #facc15;
+    --gold-ink: #fde68a;
+    --danger: #f87171;
+    --c1: #fb923c;
+    --c2: #2dd4bf;
+    --c3: #a78bfa;
+    --c4: #facc15;
+    --c5: #f472b6;
+  }
 }
 
 * {
@@ -67,7 +116,9 @@ h1 {
 
 header {
   grid-column: 1 / -1;
+  border-top: 12px solid var(--c1);
   border-bottom: var(--line);
+  padding-top: var(--s5);
   padding-bottom: var(--s5);
 }
 
@@ -85,7 +136,7 @@ h2 {
   line-height: 1.2;
   margin: 0 0 var(--s4);
   padding-top: var(--s3);
-  border-top: 6px solid var(--ink);
+  border-top: 6px solid var(--c1);
 }
 
 p {
@@ -202,7 +253,7 @@ button {
   padding: var(--s3) var(--s5);
   font: inherit;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
   border: var(--line);
   border-radius: 0;
@@ -280,7 +331,7 @@ button:focus-visible {
 /* the fill is ink, not accent: it shows progress, it is not something to tap */
 .bar-fill {
   height: 100%;
-  background: var(--ink);
+  background: var(--c2);
   transition: width 0.5s ease;
 }
 
@@ -547,7 +598,7 @@ button:focus-visible {
   gap: var(--s4);
   padding: var(--s3) var(--s4);
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
   font-size: 15px;
   max-width: calc(100vw - 32px);
 }
@@ -858,7 +909,7 @@ select {
   display: block;
   width: 100%;
   min-height: 2px;
-  background: var(--ink);
+  background: var(--c3);
 }
 
 .month-bar.selected .month-fill {
@@ -872,4 +923,39 @@ select {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* each section gets its own colour on its heading rule */
+main > section:nth-of-type(5n+1) h2 { border-top-color: var(--c1); }
+main > section:nth-of-type(5n+2) h2 { border-top-color: var(--c2); }
+main > section:nth-of-type(5n+3) h2 { border-top-color: var(--c3); }
+main > section:nth-of-type(5n+4) h2 { border-top-color: var(--c4); }
+main > section:nth-of-type(5n+5) h2 { border-top-color: var(--c5); }
+
+/* the light and dark switch in the nav, styled like the other tabs */
+.theme-toggle,
+.theme-toggle:hover,
+.theme-toggle:active {
+  min-height: 0;
+  padding: var(--s2) var(--s3);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+  border: var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.theme-toggle:active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
