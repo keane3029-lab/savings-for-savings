@@ -672,3 +672,204 @@ button:focus-visible {
   font-weight: 900;
   line-height: 1;
 }
+
+/* dashboard: totals, a month chart, and a sortable goal list */
+.totals-line {
+  margin: var(--s4) 0 var(--s2);
+  font-size: 17px;
+}
+
+select {
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: var(--line);
+  border-radius: 0;
+}
+
+.dash-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin-bottom: var(--s4);
+}
+
+.dash-controls label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 700;
+}
+
+.dash-goals {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: var(--line);
+}
+
+.dash-goal {
+  border-bottom: 1px solid var(--ink);
+}
+
+/* the whole row is one tap target: reset the global button look */
+.goal-toggle,
+.goal-toggle:hover,
+.goal-toggle:active {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: var(--s4) var(--s2);
+  margin: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+
+.goal-toggle:hover {
+  background: var(--field);
+}
+
+.goal-toggle:active {
+  background: var(--field);
+}
+
+.goal-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+}
+
+.goal-name {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.goal-pct {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.dash-goal .bar {
+  display: block;
+  margin: var(--s3) 0 var(--s1);
+}
+
+.dash-goal .percent-line {
+  display: block;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.dash-goal.hit .bar-fill {
+  background: var(--gold);
+}
+
+.dash-goal.hit .goal-pct {
+  color: var(--gold-ink);
+}
+
+.dash-details {
+  padding: 0 var(--s2) var(--s4);
+}
+
+.dash-facts,
+.dash-recent {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s3);
+}
+
+.dash-facts li,
+.dash-recent li {
+  padding: var(--s2) 0;
+  border-top: 1px dashed var(--ink);
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.dash-empty {
+  padding: var(--s4) 0;
+  color: var(--ink-soft);
+}
+
+/* the chart: six tappable columns */
+.months {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s2);
+  height: 200px;
+  margin-bottom: var(--s3);
+}
+
+.month-bar,
+.month-bar:hover,
+.month-bar:active {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: var(--s2);
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+
+.month-bar:hover {
+  background: var(--field);
+}
+
+.month-bar.selected,
+.month-bar.selected:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.month-col {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+}
+
+.month-fill {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  background: var(--ink);
+}
+
+.month-bar.selected .month-fill {
+  background: var(--bg);
+}
+
+.month-label {
+  margin-top: var(--s2);
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
