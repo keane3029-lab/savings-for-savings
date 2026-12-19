@@ -54,6 +54,14 @@ document.getElementById("signup-btn").addEventListener("click", async () => {
     : "account made. check your mail to confirm, then log in";
 });
 
+document.getElementById("google-btn").addEventListener("click", async () => {
+  const { error } = await authDb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.href },
+  });
+  if (error) authStatus.textContent = error.message;
+});
+
 signOutBtn.addEventListener("click", async () => {
   await authDb.auth.signOut();
 });
@@ -61,7 +69,7 @@ signOutBtn.addEventListener("click", async () => {
 authDb.auth.onAuthStateChange((_event, session) => {
   if (session) {
     const username = session.user.user_metadata?.username || "no username";
-    accountInfo.textContent = `${username} · ${session.user.email}`;
+    accountInfo.textContent = username + " - " + session.user.email;
     authSection.hidden = true;
     accountSection.hidden = false;
   } else {
