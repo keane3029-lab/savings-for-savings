@@ -168,12 +168,13 @@ a:active {
 /* nav: a charcoal bar with white links, a search box, and a sage button.
    the bar keeps its own colours in light and dark mode. */
 .site-nav {
-  --nav-bg: #2f2f2f;
+  --nav-bg: #ffffff;
+  --nav-ink: #2f2f2f;
   --nav-sage: #5fa08a;
   --nav-sage-press: #4a8a74;
   grid-column: 1 / -1;
   background: var(--nav-bg);
-  color: #ffffff;
+  color: var(--nav-ink);
   font-family: var(--sans);
 }
 
@@ -189,7 +190,7 @@ a:active {
 .nav-brand,
 .nav-brand:hover,
 .nav-brand:active {
-  color: #ffffff;
+  color: var(--nav-ink);
   font-family: var(--display);
   font-size: 18px;
   font-weight: 900;
@@ -208,7 +209,7 @@ a:active {
 .site-nav .nav-links a,
 .site-nav .nav-links a:hover,
 .site-nav .nav-links a:active {
-  color: #ffffff;
+  color: var(--nav-ink);
   font-size: 15px;
   text-decoration: none;
   padding: var(--s1) 0;
@@ -233,16 +234,16 @@ a:active {
   padding: var(--s1) var(--s2);
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--nav-ink);
   background: transparent;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--nav-ink);
   box-shadow: none;
   transform: none;
 }
 
 .site-nav .theme-toggle:hover {
-  background: #ffffff;
-  color: var(--nav-bg);
+  background: var(--nav-ink);
+  color: #ffffff;
 }
 
 .nav-toggle {
@@ -263,7 +264,7 @@ a:active {
 .nav-toggle span {
   display: block;
   height: 4px;
-  background: #ffffff;
+  background: var(--nav-ink);
 }
 
 /* phones: the links fold into the hamburger */
@@ -276,7 +277,23 @@ a:active {
     flex: 1 1 auto;
   }
 
-  /* sections: each one is a bordered panel with a heavy top rule */
+  .nav-links {
+    display: none;
+    order: 4;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s1) 0;
+    padding-top: var(--s2);
+    border-top: 1px solid #dddddd;
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+}
+
+/* sections: each one is a bordered panel with a heavy top rule */
 .card {
   padding: 0;
   margin: 0;
