@@ -165,35 +165,176 @@ a:active {
   color: var(--ink-soft);
 }
 
-/* nav: square tabs that invert on hover, wrapping cleanly on phones */
-nav.card {
+/* nav: a charcoal bar with white links, a search box, and a sage button.
+   the bar keeps its own colours in light and dark mode. */
+.site-nav {
+  --nav-bg: #2f2f2f;
+  --nav-sage: #5fa08a;
+  --nav-sage-press: #4a8a74;
   grid-column: 1 / -1;
+  background: var(--nav-bg);
+  color: #ffffff;
+  font-family: var(--sans);
+}
+
+.nav-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
-  margin: 0;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding: var(--s2) var(--s4);
+  min-height: 56px;
 }
 
-nav.card a {
-  display: inline-block;
-  padding: var(--s2) var(--s3);
-  color: var(--ink);
+.nav-brand,
+.nav-brand:hover,
+.nav-brand:active {
+  color: #ffffff;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+.site-nav .nav-links a,
+.site-nav .nav-links a:hover,
+.site-nav .nav-links a:active {
+  color: #ffffff;
+  font-size: 15px;
+  text-decoration: none;
+  padding: var(--s1) 0;
+}
+
+.site-nav .nav-links a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.site-nav .nav-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.site-nav .theme-toggle,
+.site-nav .theme-toggle:hover,
+.site-nav .theme-toggle:active {
+  min-height: 0;
+  padding: var(--s1) var(--s2);
   font-size: 15px;
   font-weight: 700;
-  border: var(--line);
-  background: var(--bg);
-}
-
-nav.card a:hover {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-nav.card a:active {
-  background: var(--accent);
-  border-color: var(--accent);
   color: #ffffff;
+  background: transparent;
+  border: 2px solid #ffffff;
+  box-shadow: none;
+  transform: none;
+}
+
+.site-nav .theme-toggle:hover {
+  background: #ffffff;
+  color: var(--nav-bg);
+}
+
+.nav-search {
+  display: flex;
+  flex: 0 1 260px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.site-nav .nav-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--s2) var(--s3);
+  font: inherit;
+  font-size: 15px;
+  color: #222222;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+}
+
+.site-nav .nav-search button,
+.site-nav .nav-search button:hover,
+.site-nav .nav-search button:active {
+  min-height: 36px;
+  padding: var(--s2) var(--s3);
+  font-size: 15px;
+  font-weight: 400;
+  color: #ffffff;
+  background: var(--nav-sage);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.site-nav .nav-search button:hover {
+  background: var(--nav-sage-press);
+}
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  height: 4px;
+  background: #ffffff;
+}
+
+/* phones: the links fold into the hamburger, the search box takes its own row */
+@media (max-width: 719px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-brand {
+    flex: 1 1 auto;
+  }
+
+  .nav-search {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .nav-links {
+    display: none;
+    order: 4;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s1) 0;
+    padding-top: var(--s2);
+    border-top: 1px solid #555555;
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
 }
 
 /* sections: each one is a bordered panel with a heavy top rule */
@@ -214,7 +355,7 @@ nav.card a:active {
   /* lone blocks that should run the full width */
   h1,
   header,
-  nav.card,
+  .site-nav,
   #goals,
   #undo-bar,
   .span-2 {
