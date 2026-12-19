@@ -245,45 +245,6 @@ a:active {
   color: var(--nav-bg);
 }
 
-.nav-search {
-  display: flex;
-  flex: 0 1 260px;
-  min-width: 0;
-  margin-left: auto;
-}
-
-.site-nav .nav-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 36px;
-  padding: var(--s2) var(--s3);
-  font: inherit;
-  font-size: 15px;
-  color: #222222;
-  background: #ffffff;
-  border: none;
-  border-radius: 0;
-}
-
-.site-nav .nav-search button,
-.site-nav .nav-search button:hover,
-.site-nav .nav-search button:active {
-  min-height: 36px;
-  padding: var(--s2) var(--s3);
-  font-size: 15px;
-  font-weight: 400;
-  color: #ffffff;
-  background: var(--nav-sage);
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  transform: none;
-}
-
-.site-nav .nav-search button:hover {
-  background: var(--nav-sage-press);
-}
-
 .nav-toggle {
   display: none;
   flex-direction: column;
@@ -305,7 +266,7 @@ a:active {
   background: #ffffff;
 }
 
-/* phones: the links fold into the hamburger, the search box takes its own row */
+/* phones: the links fold into the hamburger */
 @media (max-width: 719px) {
   .nav-toggle {
     display: flex;
@@ -315,29 +276,7 @@ a:active {
     flex: 1 1 auto;
   }
 
-  .nav-search {
-    order: 3;
-    flex: 1 1 100%;
-    margin-left: 0;
-  }
-
-  .nav-links {
-    display: none;
-    order: 4;
-    flex: 1 1 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s1) 0;
-    padding-top: var(--s2);
-    border-top: 1px solid #555555;
-  }
-
-  .nav-links.is-open {
-    display: flex;
-  }
-}
-
-/* sections: each one is a bordered panel with a heavy top rule */
+  /* sections: each one is a bordered panel with a heavy top rule */
 .card {
   padding: 0;
   margin: 0;
