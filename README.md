@@ -2,7 +2,7 @@
 
 Savings for Savings: a savings tracker for savings. make a goal, log deposits, and watch the bar fill up.
 
-live site: https://savings-for-savings.vercel.app
+live site: https://savings-for-savings.duckdns.org
 
 ## Features
 
