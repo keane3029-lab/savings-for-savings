@@ -179,6 +179,7 @@ a:active {
   grid-column: 1 / -1;
   background: var(--nav-bg);
   color: var(--nav-ink);
+  border-radius: 16px;
   font-family: var(--sans);
 }
 
@@ -241,6 +242,7 @@ a:active {
   color: var(--nav-ink);
   background: transparent;
   border: 2px solid var(--nav-ink);
+  border-radius: 999px;
   box-shadow: none;
   transform: none;
 }
@@ -260,7 +262,7 @@ a:active {
   padding: 8px;
   background: none;
   border: none;
-  border-radius: 0;
+  border-radius: 8px;
   box-shadow: none;
   cursor: pointer;
 }
