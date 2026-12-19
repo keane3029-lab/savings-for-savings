@@ -17,6 +17,8 @@
   --gold: #facc15;
   --gold-ink: #854d0e;
   --danger: #b91c1c;
+  --nav-bg: #ffffff;
+  --nav-ink: #2f2f2f;
   --c1: #ea580c;
   --c2: #0d9488;
   --c3: #7c3aed;
@@ -42,6 +44,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --nav-bg: #000000;
+  --nav-ink: #ffffff;
   --page: #071a1d;
   --bg: #101f24;
   --ink: #f2f2f0;
@@ -64,6 +68,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    --nav-bg: #000000;
+    --nav-ink: #ffffff;
     --page: #071a1d;
   --bg: #101f24;
     --ink: #f2f2f0;
@@ -168,8 +174,6 @@ a:active {
 /* nav: a charcoal bar with white links, a search box, and a sage button.
    the bar keeps its own colours in light and dark mode. */
 .site-nav {
-  --nav-bg: #ffffff;
-  --nav-ink: #2f2f2f;
   --nav-sage: #5fa08a;
   --nav-sage-press: #4a8a74;
   grid-column: 1 / -1;
@@ -243,7 +247,7 @@ a:active {
 
 .site-nav .theme-toggle:hover {
   background: var(--nav-ink);
-  color: #ffffff;
+  color: var(--nav-bg);
 }
 
 .nav-toggle {
